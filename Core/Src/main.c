@@ -133,6 +133,7 @@ int main(void)
 	  if(HAL_GetTick() - LastCANSendTime >= 10)
 	  {
 		  CAN_Send(&hfdcan1, 0x400, Msg, 6);
+		  LastCANSendTime = HAL_GetTick();
 		  numberOfCANMessagesSent++;
 	  }
 
