@@ -110,7 +110,6 @@ int main(void)
   /* USER CODE BEGIN 2 */
   CAN_Init_Custom(&hfdcan1);
   HAL_ADCEx_Calibration_Start(&hadc1);
-  HAL_ADC_Start_DMA(&hadc1, (uint32_t*)DICCDMA, DMA_CH1);
   /* USER CODE END 2 */
 
   /* Infinite loop */
@@ -120,6 +119,7 @@ int main(void)
     /* USER CODE END WHILE */
 
     /* USER CODE BEGIN 3 */
+	  HAL_ADC_Start_DMA(&hadc1, (uint32_t*)DICCDMA, DMA_CH1);
 	  uint8_t Msg[6] = {0};
 
 	  DIG2DICCF(&DICCF);
@@ -136,15 +136,14 @@ int main(void)
 		  numberOfCANMessagesSent++;
 	  }
 
-	  if(numberOfCANMessagesSent >= 8)
+	  if(numberOfCANMessagesSent >= 8 && numberOfCANMessagesSent <= 10)
 	  {
 		  HAL_GPIO_WritePin(DfSUPled_GPIO_Port, DfSUPled_Pin, GPIO_PIN_SET);
-	  }
-
-	  if(numberOfCANMessagesSent >= 10)
-	  {
-		  HAL_GPIO_WritePin(DfSUPled_GPIO_Port, DfSUPled_Pin, GPIO_PIN_RESET);
-		  numberOfCANMessagesSent = 0;
+		  if(numberOfCANMessagesSent == 10)
+		  {
+			  numberOfCANMessagesSent = 0;
+			  HAL_GPIO_WritePin(DfSUPled_GPIO_Port, DfSUPled_Pin, GPIO_PIN_RESET);
+		  }
 	  }
 
   }
