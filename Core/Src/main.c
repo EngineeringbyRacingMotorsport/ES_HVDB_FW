@@ -49,8 +49,8 @@ FDCAN_HandleTypeDef hfdcan1;
 /* USER CODE BEGIN PV */
 #define DMA_CH1 2
 uint32_t DICCDMA[DMA_CH1];
-uint8_t LastCANSendTime = 0;
-uint8_t numberOfCANMessagesSent = 0;
+uint32_t LastCANSendTime = 0;
+uint16_t numberOfCANMessagesSent = 0;
 
 DICCF_t DICCF = {0};
 DICCP_t DICCP = {0};
@@ -130,23 +130,20 @@ int main(void)
 
 	  CAN_Msg_Maker(&DICCP, Msg);
 
-	  if(HAL_GetTick() - LastCANSendTime >= 10)
+	  if((HAL_GetTick() - LastCANSendTime) >= 10)
 	  {
 		  CAN_Send(&hfdcan1, 0x400, Msg, 6);
-		  LastCANSendTime = HAL_GetTick();
-		  numberOfCANMessagesSent++;
-	  }
 
-	  if(numberOfCANMessagesSent >= 8 && numberOfCANMessagesSent <= 10)
-	  {
-		  HAL_GPIO_WritePin(DfSUPled_GPIO_Port, DfSUPled_Pin, GPIO_PIN_SET);
-		  if(numberOfCANMessagesSent == 10)
+		  LastCANSendTime = HAL_GetTick();
+
+		  numberOfCANMessagesSent++;
+
+		  if(numberOfCANMessagesSent > 100)
 		  {
+			  HAL_GPIO_TogglePin(GPIOB, DfSUPled_Pin);
 			  numberOfCANMessagesSent = 0;
-			  HAL_GPIO_WritePin(DfSUPled_GPIO_Port, DfSUPled_Pin, GPIO_PIN_RESET);
 		  }
 	  }
-
   }
   /* USER CODE END 3 */
 }
@@ -324,11 +321,6 @@ static void MX_DMA_Init(void)
 
   /* DMA controller clock enable */
   __HAL_RCC_DMA1_CLK_ENABLE();
-
-  /* DMA interrupt init */
-  /* DMA1_Channel1_IRQn interrupt configuration */
-  HAL_NVIC_SetPriority(DMA1_Channel1_IRQn, 0, 0);
-  HAL_NVIC_EnableIRQ(DMA1_Channel1_IRQn);
 
 }
 
