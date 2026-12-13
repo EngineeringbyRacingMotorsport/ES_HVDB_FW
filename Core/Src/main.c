@@ -119,7 +119,7 @@ int main(void)
     /* USER CODE END WHILE */
 
     /* USER CODE BEGIN 3 */
-	  HAL_ADC_Start_DMA(&hadc1, (uint32_t*)DICCDMA, DMA_CH1);
+	  HAL_ADC_Start_DMA(&hadc1, DICCDMA, DMA_CH1);
 	  uint8_t Msg[6] = {0};
 
 	  DIG2DICCF(&DICCF);
